@@ -1,7 +1,13 @@
 /* quick_clip service worker — precache the static app, then serve the cache instantly
-   while refreshing it in the background, so the installed app still picks up site updates. */
+   while refreshing it in the background, so the installed app still picks up site updates.
 
-const CACHE = 'quick-clip-v1';
+   Deploys are atomic: bump CACHE (v2 → v3 → …) whenever any site file changes. The changed
+   sw.js reinstalls and reprecaches the whole bundle into a fresh cache in one go. Updating
+   the old cache in place once shipped a mixed bundle (HTML with the theme button, JS without
+   its click handler), which made the button dead inside installed apps — don't go back to
+   relying on per-asset background refresh to roll out changes. */
+
+const CACHE = 'quick-clip-v2';
 
 const ASSETS = [
   './',
@@ -17,14 +23,32 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
+  // Take over from the old SW now instead of waiting for every tab/app window to close.
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      Promise.all(
+        ASSETS.map((asset) =>
+          // cache: 'reload' — fetch fresh from the origin. addAll's default can serve
+          // GitHub Pages' HTTP cache (max-age=600), precaching a minutes-stale copy.
+          fetch(asset, { cache: 'reload' }).then((response) => {
+            if (!response.ok) throw new Error(`precache failed: ${asset} (${response.status})`);
+            return cache.put(asset, response);
+          }),
+        ),
+      ),
+    ),
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+    Promise.all([
+      self.clients.claim(), // control already-open pages immediately
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))),
+    ]),
   );
 });
 
@@ -33,7 +57,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
   // Refresh the cache in the background no matter what; only a cache miss waits for the network.
-  const refresh = fetch(request)
+  // cache: 'no-cache' so the refresh revalidates with the origin instead of recycling the
+  // HTTP cache's possibly minutes-stale copy (GitHub Pages sends max-age=600).
+  const refresh = fetch(request, { cache: 'no-cache' })
     .then((response) => {
       if (response.ok) {
         const copy = response.clone();
