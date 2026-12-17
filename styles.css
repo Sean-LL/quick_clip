@@ -169,10 +169,12 @@ body {
   font: 13px/1.4 var(--font-ui);
 }
 
-/* Snippet grid. The bottom padding keeps the last row clear of the clipboard tray. */
+/* Snippet grid. The bottom padding keeps the last row clear of the clipboard tray.
+   auto-rows 1fr equalizes every row, so all cards end up the same size. */
 .board {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  grid-auto-rows: 1fr;
   gap: 12px;
   max-width: 1400px;
   margin: 0 auto;
@@ -183,9 +185,9 @@ body {
 .snippet {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 140px;
-  padding: 14px 16px 12px;
+  gap: 8px;
+  min-height: 118px;
+  padding: 12px 14px 10px;
   background: var(--block, var(--card));
   color: var(--ink);
   border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
@@ -210,14 +212,6 @@ button.snippet:active { transform: translateY(1px); }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tag {
-  flex: none;
-  padding: 3px 6px;
-  font: 11px/1 var(--font-mono);
-  color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
-  border-radius: 4px;
-}
 .snippet-text {
   flex: 1;
   display: -webkit-box;
@@ -234,7 +228,7 @@ button.snippet:active { transform: translateY(1px); }
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  min-height: 24px;
+  min-height: 22px;
 }
 .snippet-hint { font: 12px var(--font-mono); color: var(--ink-2); }
 /* :where keeps this at the hint's own specificity so the copied pill below always wins. */
@@ -255,8 +249,8 @@ button.snippet:active { transform: translateY(1px); }
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px 10px;
+  gap: 8px;
+  padding: 12px 14px 8px;
   background: none;
   border: 0;
   color: inherit;
@@ -265,7 +259,7 @@ button.snippet:active { transform: translateY(1px); }
   cursor: pointer;
 }
 .snippet-hit:hover .snippet-title { text-decoration: underline; }
-.snippet.is-editable .snippet-foot { justify-content: space-between; padding: 0 12px 10px; }
+.snippet.is-editable .snippet-foot { justify-content: space-between; padding: 0 10px 8px; }
 .snippet-edit,
 .snippet-delete {
   height: 26px;

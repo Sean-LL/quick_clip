@@ -40,6 +40,7 @@
     editorForm: $('editor-form'),
     editorTitle: $('editor-title'),
     title: $('snippet-title'),
+    note: $('snippet-note'),
     content: $('snippet-content'),
     chips: $('token-chips'),
     ifChip: $('if-chip'),
@@ -59,7 +60,6 @@
     return el;
   };
   const byId = (id) => state.snippets.find((s) => s.id === id);
-  const isDynamic = (snippet) => snippet.content.includes('{{');
   const toneOf = (snippet) => state.snippets.indexOf(snippet) % TONES;
   const pad = (n) => String(n).padStart(2, '0');
   const toDateInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -136,7 +136,10 @@
     const q = state.query;
     if (!q) return state.snippets;
     return state.snippets.filter(
-      (s) => s.title.toLowerCase().includes(q) || resolve(s.content).toLowerCase().includes(q),
+      (s) =>
+        s.title.toLowerCase().includes(q) ||
+        (s.note || '').toLowerCase().includes(q) ||
+        resolve(s.content).toLowerCase().includes(q),
     );
   }
 
@@ -147,11 +150,13 @@
     );
   }
 
+  // Card text: the note is a hand-written label and wins when present; otherwise the
+  // resolved content previews. Notes are shown verbatim ({{tokens}} are not expanded).
   function blockParts(snippet) {
     const head = h('span', 'snippet-head');
     head.append(h('span', 'snippet-title', snippet.title));
-    if (isDynamic(snippet)) head.append(h('span', 'tag', '动态'));
-    return { head, text: h('span', 'snippet-text', resolve(snippet.content)) };
+    const text = snippet.note ? snippet.note : resolve(snippet.content);
+    return { head, text: h('span', 'snippet-text', text) };
   }
 
   // View mode: the whole block is one button that copies.
@@ -220,12 +225,13 @@
   }
 
   // Dynamic values change with the clock: refresh the preview text in place so focus is kept.
+  // Same precedence as the card: the note, when set, is what stays on screen.
   function refreshPreviews() {
     for (const block of els.board.querySelectorAll('.snippet[data-id]')) {
       const snippet = byId(block.dataset.id);
       const text = block.querySelector('.snippet-text');
       if (!snippet || !text) continue;
-      const next = resolve(snippet.content);
+      const next = snippet.note ? snippet.note : resolve(snippet.content);
       if (text.textContent !== next) text.textContent = next;
     }
   }
@@ -350,6 +356,7 @@
     state.editingId = snippet ? snippet.id : null;
     els.editorTitle.textContent = snippet ? '编辑片段' : '新增片段';
     els.title.value = snippet ? snippet.title : '';
+    els.note.value = snippet ? snippet.note || '' : '';
     els.content.value = snippet ? snippet.content : '';
     els.previewDate.value = toDateInput(new Date());
     els.editorError.hidden = true;
@@ -382,6 +389,7 @@
   function saveFromEditor(event) {
     event.preventDefault();
     const title = els.title.value.trim();
+    const note = els.note.value.trim(); // a label for the card; empty means "show the content"
     // Never trimmed: blank lines and trailing spaces are part of the snippet.
     const content = els.content.value;
     if (!title || !content) {
@@ -390,9 +398,9 @@
       return;
     }
     if (state.editingId) {
-      Object.assign(byId(state.editingId), { title, content });
+      Object.assign(byId(state.editingId), { title, content, note });
     } else {
-      state.snippets.push({ id: newId(), title, content });
+      state.snippets.push({ id: newId(), title, content, note });
     }
     persist();
     els.editor.close();
@@ -447,7 +455,8 @@
       const existing = byId(item.id);
       if (existing) Object.assign(existing, item);
       else {
-        state.snippets.push({ ...item });
+        // Older exports have no note field; normalize so cards can rely on it being a string.
+        state.snippets.push({ ...item, note: typeof item.note === 'string' ? item.note : '' });
         added += 1;
       }
     }

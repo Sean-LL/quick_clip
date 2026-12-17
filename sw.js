@@ -7,7 +7,7 @@
    its click handler), which made the button dead inside installed apps — don't go back to
    relying on per-asset background refresh to roll out changes. */
 
-const CACHE = 'quick-clip-v2';
+const CACHE = 'quick-clip-v4';
 
 const ASSETS = [
   './',
