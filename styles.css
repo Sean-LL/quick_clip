@@ -1,4 +1,6 @@
-/* quick_clip — design tokens first. One light theme: white page, every block in its own bright tone. */
+/* quick_clip — design tokens first. Two themes over one structure: a white page with bright
+   blocks, and a dark page with deep-tinted blocks. The active theme is data-theme on <html>,
+   set before first paint by the bootstrap script in index.html. */
 :root {
   --paper: #ffffff;
   --card: #ffffff;
@@ -7,14 +9,36 @@
   --ink-2: #4b535f;
   --line: #e3e6ea;
   --danger: #b42318;
+  /* Solid accents: primary buttons, notices, the copied pill. Brand yellow on dark. */
+  --accent-bg: #1a1d21;
+  --accent-fg: #ffffff;
+  --shadow-tray: 0 4px 16px rgba(26, 29, 33, 0.08);
+  --shadow-editor: 0 12px 40px rgba(26, 29, 33, 0.18);
   --font-display: "Avenir Next Condensed", "Helvetica Neue", "PingFang SC", sans-serif;
   --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  --radius: 4px;
+  --radius: 6px;
+  --radius-lg: 14px;
   color-scheme: light;
 }
 
-/* Block tones, cycled by the snippet's position in the list. Kept light enough for dark text. */
+:root[data-theme="dark"] {
+  --paper: #17191d;
+  --card: #1e2126;
+  --field: #262a31;
+  --ink: #e8eaee;
+  --ink-2: #a2a9b4;
+  --line: #31363e;
+  --danger: #ff8177;
+  --accent-bg: #ffe14d;
+  --accent-fg: #1a1d21;
+  --shadow-tray: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-editor: 0 12px 40px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+/* Block tones, cycled by the snippet's position in the list. Light: kept bright enough for
+   dark text. Dark: the same hues as deep tints, one shared lightness so light text reads evenly. */
 .snippet[data-tone="0"] { --block: #ffe566; }
 .snippet[data-tone="1"] { --block: #b5eec9; }
 .snippet[data-tone="2"] { --block: #aedcff; }
@@ -23,6 +47,15 @@
 .snippet[data-tone="5"] { --block: #ffc2d6; }
 .snippet[data-tone="6"] { --block: #b3ecec; }
 .snippet[data-tone="7"] { --block: #d7f0a0; }
+
+:root[data-theme="dark"] .snippet[data-tone="0"] { --block: #655d34; }
+:root[data-theme="dark"] .snippet[data-tone="1"] { --block: #346549; }
+:root[data-theme="dark"] .snippet[data-tone="2"] { --block: #345165; }
+:root[data-theme="dark"] .snippet[data-tone="3"] { --block: #654f34; }
+:root[data-theme="dark"] .snippet[data-tone="4"] { --block: #583465; }
+:root[data-theme="dark"] .snippet[data-tone="5"] { --block: #653444; }
+:root[data-theme="dark"] .snippet[data-tone="6"] { --block: #346565; }
+:root[data-theme="dark"] .snippet[data-tone="7"] { --block: #566534; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -99,7 +132,7 @@ body {
   font: 12px/18px var(--font-mono);
   color: var(--ink-2);
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 0 6px;
 }
 
@@ -117,7 +150,7 @@ body {
 }
 .btn:hover { border-color: var(--ink-2); }
 .btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+.btn-primary { background: var(--accent-bg); color: var(--accent-fg); border-color: var(--accent-bg); }
 .btn-primary:hover { opacity: 0.9; }
 
 /* Messages: import results, storage problems, copy failures */
@@ -130,8 +163,8 @@ body {
   max-width: calc(100vw - 32px);
   margin: 0;
   padding: 8px 14px;
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--accent-bg);
+  color: var(--accent-fg);
   border-radius: var(--radius);
   font: 13px/1.4 var(--font-ui);
 }
@@ -155,8 +188,8 @@ body {
   padding: 14px 16px 12px;
   background: var(--block, var(--card));
   color: var(--ink);
-  border: 1px solid rgba(26, 29, 33, 0.1);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: var(--radius-lg);
   font: inherit;
   text-align: left;
 }
@@ -182,8 +215,8 @@ button.snippet:active { transform: translateY(1px); }
   padding: 3px 6px;
   font: 11px/1 var(--font-mono);
   color: var(--ink);
-  border: 1px solid rgba(26, 29, 33, 0.25);
-  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 4px;
 }
 .snippet-text {
   flex: 1;
@@ -210,9 +243,9 @@ button.snippet:active { transform: translateY(1px); }
 /* Copy feedback: the hint flips to a solid "已复制" pill the instant the block is clicked. */
 .snippet.is-copied .snippet-hint {
   padding: 3px 8px;
-  background: var(--ink);
-  color: #ffffff;
-  border-radius: 3px;
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+  border-radius: 4px;
   font-weight: 700;
 }
 
@@ -239,9 +272,9 @@ button.snippet:active { transform: translateY(1px); }
   padding: 0 10px;
   font: 12px var(--font-mono);
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(26, 29, 33, 0.3);
-  border-radius: 3px;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 4px;
   cursor: pointer;
 }
 .snippet-edit:hover,
@@ -276,9 +309,9 @@ button.snippet:active { transform: translateY(1px); }
   padding: 10px 14px 10px 16px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 0 4px 16px rgba(26, 29, 33, 0.08);
+  border-left: 4px solid var(--accent-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-tray);
 }
 .tray-label { flex: none; font: 12px var(--font-mono); color: var(--ink-2); white-space: nowrap; }
 .tray-text {
@@ -300,8 +333,8 @@ button.snippet:active { transform: translateY(1px); }
   background: var(--card);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  box-shadow: 0 12px 40px rgba(26, 29, 33, 0.18);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-editor);
 }
 .editor[open] { display: flex; flex-direction: column; overflow: hidden; }
 .editor::backdrop { background: rgba(26, 29, 33, 0.4); }
@@ -385,7 +418,8 @@ button.snippet:active { transform: translateY(1px); }
 @media (max-width: 640px) {
   .topbar { flex-wrap: wrap; }
   .wordmark { order: 1; }
-  #mode-btn { order: 2; margin-left: auto; }
+  #theme-btn { order: 2; margin-left: auto; }
+  #mode-btn { order: 2; }
   .search { order: 3; flex-basis: 100%; max-width: none; }
   .search-kbd { display: none; }
   .actions { order: 4; flex-basis: 100%; }

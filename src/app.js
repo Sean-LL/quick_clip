@@ -1,8 +1,9 @@
-// quick_clip: state, view/edit modes, storage, clipboard, editor, import/export.
+// quick_clip: state, view/edit modes, theme, storage, clipboard, editor, import/export.
 (function () {
   'use strict';
 
   const STORAGE_KEY = 'quick-clip.snippets.v1';
+  const THEME_KEY = 'quick-clip.theme.v1'; // also read by the bootstrap script in index.html
   const TONES = 8; // block colors, defined in styles.css as .snippet[data-tone]
   const COPIED_MS = 1500; // how long a block keeps its "已复制" pill
   const IF_OPEN = '{{#if weekday == 周一}}';
@@ -22,6 +23,8 @@
   const $ = (id) => document.getElementById(id);
   const els = {
     modeBtn: $('mode-btn'),
+    themeBtn: $('theme-btn'),
+    themeMeta: document.querySelector('meta[name="theme-color"]'),
     actions: $('actions'),
     addBtn: $('add-btn'),
     exportBtn: $('export-btn'),
@@ -288,6 +291,46 @@
     return ok;
   }
 
+  /* ---------- theme ---------- */
+
+  // The bootstrap script in index.html already set data-theme before first paint; here we
+  // own the button, the persisted choice, and the tab/title-bar color. Until the user picks
+  // a side, the page keeps following the system preference live.
+  let themeChosen = false;
+  try {
+    themeChosen = localStorage.getItem(THEME_KEY) !== null;
+  } catch {
+    // Storage unavailable: the toggle still works, it just won't survive a reload.
+  }
+
+  function isDark() {
+    return document.documentElement.dataset.theme === 'dark';
+  }
+
+  function applyTheme(dark, { save = true } = {}) {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    els.themeBtn.textContent = dark ? '浅色' : '深色';
+    els.themeBtn.setAttribute('aria-pressed', String(dark));
+    if (els.themeMeta) {
+      // Read the token back from the stylesheet so the JS copy can't drift from the CSS.
+      const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+      els.themeMeta.setAttribute('content', paper || '#ffffff');
+    }
+    if (save) {
+      themeChosen = true;
+      try {
+        localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+      } catch {
+        // Ignore: same reason as above.
+      }
+    }
+  }
+
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+  prefersDark.addEventListener('change', (event) => {
+    if (!themeChosen) applyTheme(event.matches, { save: false });
+  });
+
   /* ---------- modes ---------- */
 
   function setEditing(on) {
@@ -416,6 +459,8 @@
   /* ---------- wiring ---------- */
 
   els.modeBtn.addEventListener('click', () => setEditing(!state.editing));
+  els.themeBtn.addEventListener('click', () => applyTheme(!isDark()));
+  applyTheme(isDark(), { save: false }); // sync the button and meta tag with the bootstrapped theme
   els.addBtn.addEventListener('click', () => openEditor(null));
   els.exportBtn.addEventListener('click', exportJson);
   els.importBtn.addEventListener('click', () => els.importFile.click());

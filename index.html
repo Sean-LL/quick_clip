@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quick Clip</title>
   <meta name="theme-color" content="#ffffff">
+  <script>
+    // Theme bootstrap: apply the saved choice (or the system preference) before first paint,
+    // so a dark-mode page never flashes light. Keep the key in sync with src/app.js.
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('quick-clip.theme.v1');
+      } catch (err) {
+        // Storage unavailable: fall through to the system preference.
+      }
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='%231A1D21'/%3E%3Crect x='8' y='18' width='16' height='6' rx='1' fill='%23FFE14D'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
@@ -22,6 +36,7 @@
       <button type="button" class="btn" id="export-btn">导出 JSON</button>
       <button type="button" class="btn btn-primary" id="add-btn">新增片段</button>
     </div>
+    <button type="button" class="btn" id="theme-btn" aria-pressed="false" title="切换深色 / 浅色主题">深色</button>
     <button type="button" class="btn" id="mode-btn" aria-pressed="false">编辑</button>
   </header>
 
