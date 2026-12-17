@@ -32,9 +32,6 @@
     importFile: $('import-file'),
     search: $('search'),
     board: $('board'),
-    tray: $('tray'),
-    trayText: $('tray-text'),
-    trayTime: $('tray-time'),
     notice: $('notice'),
     editor: $('editor'),
     editorForm: $('editor-form'),
@@ -127,7 +124,6 @@
     editing: false, // edit mode on/off
     editingId: null, // snippet open in the dialog; null = new snippet
     query: '',
-    hasCopied: false,
   };
 
   /* ---------- rendering ---------- */
@@ -249,12 +245,7 @@
       if (!ok) {
         setCopied(block, false);
         notify('复制失败：浏览器拒绝了剪贴板访问');
-        return;
       }
-      state.hasCopied = true;
-      els.tray.hidden = false;
-      els.trayText.textContent = text;
-      els.trayTime.textContent = resolve('{{time}}');
     });
   }
 
@@ -345,7 +336,6 @@
     els.modeBtn.textContent = on ? '完成' : '编辑';
     els.modeBtn.setAttribute('aria-pressed', String(on));
     els.actions.hidden = !on;
-    els.tray.hidden = on || !state.hasCopied;
     render();
   }
 

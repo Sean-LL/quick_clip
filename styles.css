@@ -12,7 +12,6 @@
   /* Solid accents: primary buttons, notices, the copied pill. Brand yellow on dark. */
   --accent-bg: #1a1d21;
   --accent-fg: #ffffff;
-  --shadow-tray: 0 4px 16px rgba(26, 29, 33, 0.08);
   --shadow-editor: 0 12px 40px rgba(26, 29, 33, 0.18);
   --font-display: "Avenir Next Condensed", "Helvetica Neue", "PingFang SC", sans-serif;
   --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
@@ -32,7 +31,6 @@
   --danger: #ff8177;
   --accent-bg: #ffe14d;
   --accent-fg: #1a1d21;
-  --shadow-tray: 0 4px 16px rgba(0, 0, 0, 0.45);
   --shadow-editor: 0 12px 40px rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
@@ -169,8 +167,7 @@ body {
   font: 13px/1.4 var(--font-ui);
 }
 
-/* Snippet grid. The bottom padding keeps the last row clear of the clipboard tray.
-   auto-rows 1fr equalizes every row, so all cards end up the same size. */
+/* Snippet grid. auto-rows 1fr equalizes every row, so all cards end up the same size. */
 .board {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
@@ -178,7 +175,7 @@ body {
   gap: 12px;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 20px 20px 96px;
+  padding: 20px 20px 28px;
 }
 
 /* In view mode the whole block is one button: clicking anywhere copies. */
@@ -288,37 +285,6 @@ button.snippet:active { transform: translateY(1px); }
 }
 .empty p { margin: 0; }
 
-/* Clipboard tray: what was copied last. */
-.tray {
-  position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: calc(100vw - 40px);
-  max-width: 1360px;
-  padding: 10px 14px 10px 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--accent-bg);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-tray);
-}
-.tray-label { flex: none; font: 12px var(--font-mono); color: var(--ink-2); white-space: nowrap; }
-.tray-text {
-  flex: 1;
-  min-width: 0;
-  max-height: 3.1em;
-  margin: 0;
-  overflow: hidden;
-  font: 13px/1.55 var(--font-mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 /* Editor dialog: heading and actions stay put, only the body scrolls. */
 .editor {
   width: min(720px, calc(100vw - 32px));
@@ -418,6 +384,5 @@ button.snippet:active { transform: translateY(1px); }
   .search-kbd { display: none; }
   .actions { order: 4; flex-basis: 100%; }
   .actions .btn { flex: 1; padding: 0 8px; }
-  .board { grid-template-columns: 1fr; padding: 12px 12px 96px; }
-  .tray { width: calc(100vw - 24px); }
+  .board { grid-template-columns: 1fr; padding: 12px 12px 20px; }
 }

@@ -18,8 +18,8 @@ Commands:
 - There is no build, lint, or formatter.
 
 Layout:
-- `index.html` — page skeleton: top bar, snippet grid, clipboard tray, editor `<dialog>`.
-- `styles.css` — all styling, as light and dark themes over one token set. Design tokens are the CSS variables at the top (`:root` light, `:root[data-theme="dark"]` dark); each block takes one of eight tones (`.snippet[data-tone]`, with a dark counterpart per tone) from its position in the list. `--radius` sizes small controls, `--radius-lg` the cards/tray/editor.
+- `index.html` — page skeleton: top bar, snippet grid, editor `<dialog>`.
+- `styles.css` — all styling, as light and dark themes over one token set. Design tokens are the CSS variables at the top (`:root` light, `:root[data-theme="dark"]` dark); each block takes one of eight tones (`.snippet[data-tone]`, with a dark counterpart per tone) from its position in the list. `--radius` sizes small controls, `--radius-lg` the cards/editor.
 - `src/placeholders.js` — resolves `{{token}}` values and `{{#if}}` blocks. Loads as a classic script (merges into `window.QuickClip`) and via `require()` in the tests.
 - `src/seed.js` — first-run snippets including the work-log template; same dual loader.
 - `src/app.js` — state, view/edit modes, theme toggle, localStorage (`quick-clip.snippets.v1`, `quick-clip.theme.v1`), rendering, clipboard, editor (title / 内容 / 备注), JSON import/export; registers `sw.js` when in a secure context.
