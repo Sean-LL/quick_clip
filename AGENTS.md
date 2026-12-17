@@ -9,11 +9,34 @@ Snippet kinds the Readme calls for:
 - **Markdown templates** — e.g. the work-log template in `Readme.md`.
 
 ## Current state
-Pre-implementation: `Readme.md` is the only file. There is no stack, build system, tests, or git history yet, so there are currently no build / lint / test commands to run. Once code lands, replace this section with the real commands and the directory layout.
+Vanilla HTML/CSS/JS with no dependencies and no build step. Open `index.html` directly, or serve the folder.
+
+Commands:
+- `node --test` — runs the template-resolution tests in `tests/`.
+- `python3 -m http.server 8000` — optional static server; then open http://localhost:8000.
+- There is no build, lint, or formatter.
+
+Layout:
+- `index.html` — page skeleton: top bar, snippet grid, clipboard tray, editor `<dialog>`.
+- `styles.css` — all styling, as a single light theme. Design tokens are the CSS variables at the top; each block takes one of eight tones (`.snippet[data-tone]`) from its position in the list.
+- `src/placeholders.js` — resolves `{{token}}` values and `{{#if}}` blocks. Loads as a classic script (merges into `window.QuickClip`) and via `require()` in the tests.
+- `src/seed.js` — first-run snippets including the work-log template; same dual loader.
+- `src/app.js` — state, view/edit modes, localStorage (`quick-clip.snippets.v1`), rendering, clipboard, editor, JSON import/export.
+- `tests/placeholders.test.js` — `node --test` cases for the resolver and the seed template.
+
+Template syntax (implemented in `src/placeholders.js`):
+- Values: `{{date}}` → `12-17`, `{{fullDate}}` → `2026-12-17`, `{{year}}` `{{month}}` `{{day}}`, `{{weekday}}` → `周四`, `{{week}}` → ISO week `51`, `{{time}}` → `14:05`.
+- If: `{{#if <token> == <value>}}…{{else}}…{{/if}}` (also `!=`). Numeric comparison when both sides are numbers, exact string comparison otherwise. Nesting resolves from the inside out.
+- Unknown tokens, unreadable conditions, and unclosed `{{#if}}` blocks are left as written on purpose so typos stay visible in the preview.
 
 ## Gotchas
 - **Copy is the core action.** Every snippet's primary interaction is "copy to clipboard"; build the UI and data model around that.
-- **Templates embed dynamic values.** The work-log heading `##### 12-17 周四` is today's month-day plus the weekday, so Markdown templates need placeholders resolved at copy time.
+- **Templates embed dynamic values.** The work-log heading `##### {{date}} {{weekday}}` is today's month-day plus the weekday, so Markdown templates need placeholders resolved at copy time.
 - **Weekday form.** The template uses the short Chinese form (`周四`). Locale formatting with a long weekday (e.g. `zh-CN`) yields `星期四`, so request the short form explicitly.
-- **Copy fidelity.** Blank lines between sections and the trailing space on the empty `- ` bullets are intentional — don't trim or collapse whitespace when rendering or copying. (`Readme.md`'s last bullet is a bare `-` and the file has no final newline; that is an inconsistency in the source, not a spec — keep `- `.)
+- **Copy fidelity.** Blank lines inside the template are intentional — don't trim or collapse whitespace when rendering or copying. `src/seed.js` builds the template from an array of lines so exact spacing survives edits; previews go through `textContent`, never `innerHTML`.
+- **Two modes.** View mode (default) only copies: a snippet block is one big `<button>`. Adding, editing, deleting, importing, and exporting live behind the top-right 编辑 button; 完成 (or Esc) leaves edit mode.
+- **Bright, not dark.** White page with a different light tone per block, and no dark mode — the user rejected a dark palette. Keep tones light enough for dark text.
+- **Copy feedback is instant.** A click flips the block's hint to 已复制 before the async clipboard write settles; a failed write reverts it and shows a notice. Don't add slow animation to this step — the user rejected a one-second sweep as too slow.
+- **Classic scripts only.** Chrome blocks `<script type="module">` on `file://`, so `index.html` loads plain scripts in order and they attach to `window.QuickClip`. Keep `src/placeholders.js` and `src/seed.js` loadable in both the browser and Node so the tests can `require` them.
+- **ISO week is hand-rolled** in `src/placeholders.js` because `Intl`'s `week` option has uneven browser support.
 - **Language.** Readme and template text are Simplified Chinese; keep docs and UI copy consistent unless told otherwise.

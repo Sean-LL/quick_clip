@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Clip</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='%231A1D21'/%3E%3Crect x='8' y='18' width='16' height='6' rx='1' fill='%23FFE14D'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="wordmark">Quick Clip</h1>
+    <label class="search">
+      <span class="visually-hidden">搜索片段</span>
+      <input id="search" type="search" placeholder="搜索片段" autocomplete="off" spellcheck="false">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </label>
+    <div class="actions" id="actions" hidden>
+      <button type="button" class="btn" id="import-btn">导入 JSON</button>
+      <button type="button" class="btn" id="export-btn">导出 JSON</button>
+      <button type="button" class="btn btn-primary" id="add-btn">新增片段</button>
+    </div>
+    <button type="button" class="btn" id="mode-btn" aria-pressed="false">编辑</button>
+  </header>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <main class="board" id="board"></main>
+
+  <aside class="tray" id="tray" aria-live="polite" hidden>
+    <span class="tray-label">最近复制 <time id="tray-time"></time></span>
+    <pre class="tray-text" id="tray-text"></pre>
+  </aside>
+
+  <dialog class="editor" id="editor" aria-labelledby="editor-title">
+    <form id="editor-form" method="dialog" novalidate>
+      <h2 id="editor-title">新增片段</h2>
+      <div class="editor-body">
+        <label class="field">
+          <span>标题</span>
+          <input id="snippet-title" type="text" autocomplete="off" required>
+        </label>
+        <label class="field">
+          <span>内容</span>
+          <textarea id="snippet-content" rows="9" spellcheck="false" required></textarea>
+        </label>
+        <div class="insert">
+          <span>插入</span>
+          <span class="chips" id="token-chips"></span>
+          <button type="button" class="chip chip-if" id="if-chip" title="插入一个条件块：条件成立时才输出里面的内容">if 语句</button>
+        </div>
+        <div class="preview-head">
+          <label>预览日期 <input id="preview-date" type="date"></label>
+          <span>复制效果</span>
+        </div>
+        <pre class="editor-preview" id="editor-preview"></pre>
+        <p class="error" id="editor-error" hidden></p>
+      </div>
+      <div class="editor-actions">
+        <button type="button" class="btn" id="editor-cancel">取消</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+  <textarea class="visually-hidden" id="copy-fallback" readonly tabindex="-1" aria-hidden="true" hidden></textarea>
+
+  <!-- Classic scripts on purpose: Chrome blocks module scripts on file:// -->
+  <script src="src/placeholders.js"></script>
+  <script src="src/seed.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

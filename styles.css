@@ -1,0 +1,395 @@
+/* quick_clip — design tokens first. One light theme: white page, every block in its own bright tone. */
+:root {
+  --paper: #ffffff;
+  --card: #ffffff;
+  --field: #f6f7f9;
+  --ink: #1a1d21;
+  --ink-2: #4b535f;
+  --line: #e3e6ea;
+  --danger: #b42318;
+  --font-display: "Avenir Next Condensed", "Helvetica Neue", "PingFang SC", sans-serif;
+  --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 4px;
+  color-scheme: light;
+}
+
+/* Block tones, cycled by the snippet's position in the list. Kept light enough for dark text. */
+.snippet[data-tone="0"] { --block: #ffe566; }
+.snippet[data-tone="1"] { --block: #b5eec9; }
+.snippet[data-tone="2"] { --block: #aedcff; }
+.snippet[data-tone="3"] { --block: #ffcdb0; }
+.snippet[data-tone="4"] { --block: #d9c9ff; }
+.snippet[data-tone="5"] { --block: #ffc2d6; }
+.snippet[data-tone="6"] { --block: #b3ecec; }
+.snippet[data-tone="7"] { --block: #d7f0a0; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  margin: 0 12px 0 0;
+  font: 700 22px/1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.search {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0 8px 0 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.search:focus-within { border-color: var(--ink); }
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.search-kbd {
+  font: 12px/18px var(--font-mono);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 6px;
+}
+
+.actions { display: flex; gap: 8px; }
+
+.btn {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font: 13px var(--font-mono);
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--ink-2); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+.btn-primary:hover { opacity: 0.9; }
+
+/* Messages: import results, storage problems, copy failures */
+.notice {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: #ffffff;
+  border-radius: var(--radius);
+  font: 13px/1.4 var(--font-ui);
+}
+
+/* Snippet grid. The bottom padding keeps the last row clear of the clipboard tray. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 20px 96px;
+}
+
+/* In view mode the whole block is one button: clicking anywhere copies. */
+.snippet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 140px;
+  padding: 14px 16px 12px;
+  background: var(--block, var(--card));
+  color: var(--ink);
+  border: 1px solid rgba(26, 29, 33, 0.1);
+  border-radius: var(--radius);
+  font: inherit;
+  text-align: left;
+}
+button.snippet { cursor: pointer; }
+button.snippet:hover { border-color: var(--ink-2); }
+button.snippet:active { transform: translateY(1px); }
+.snippet.is-copied { border-color: var(--ink); }
+
+.snippet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.snippet-title {
+  font: 600 15px/1.3 var(--font-ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag {
+  flex: none;
+  padding: 3px 6px;
+  font: 11px/1 var(--font-mono);
+  color: var(--ink);
+  border: 1px solid rgba(26, 29, 33, 0.25);
+  border-radius: 3px;
+}
+.snippet-text {
+  flex: 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+  font: 13px/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.snippet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 24px;
+}
+.snippet-hint { font: 12px var(--font-mono); color: var(--ink-2); }
+/* :where keeps this at the hint's own specificity so the copied pill below always wins. */
+:where(button.snippet:hover, button.snippet:focus-visible) .snippet-hint { color: var(--ink); }
+
+/* Copy feedback: the hint flips to a solid "已复制" pill the instant the block is clicked. */
+.snippet.is-copied .snippet-hint {
+  padding: 3px 8px;
+  background: var(--ink);
+  color: #ffffff;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+/* Edit mode: dashed blocks, the body opens the editor, the footer holds the actions. */
+.snippet.is-editable { padding: 0; gap: 0; border-style: dashed; border-color: var(--ink-2); }
+.snippet-hit {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.snippet-hit:hover .snippet-title { text-decoration: underline; }
+.snippet.is-editable .snippet-foot { justify-content: space-between; padding: 0 12px 10px; }
+.snippet-edit,
+.snippet-delete {
+  height: 26px;
+  padding: 0 10px;
+  font: 12px var(--font-mono);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(26, 29, 33, 0.3);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.snippet-edit:hover,
+.snippet-delete:hover { border-color: var(--ink); }
+.snippet-delete.is-armed { color: var(--danger); border-color: var(--danger); }
+
+.empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 72px 20px;
+  color: var(--ink-2);
+  font: 15px/1.5 var(--font-ui);
+  text-align: center;
+}
+.empty p { margin: 0; }
+
+/* Clipboard tray: what was copied last. */
+.tray {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100vw - 40px);
+  max-width: 1360px;
+  padding: 10px 14px 10px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgba(26, 29, 33, 0.08);
+}
+.tray-label { flex: none; font: 12px var(--font-mono); color: var(--ink-2); white-space: nowrap; }
+.tray-text {
+  flex: 1;
+  min-width: 0;
+  max-height: 3.1em;
+  margin: 0;
+  overflow: hidden;
+  font: 13px/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Editor dialog: heading and actions stay put, only the body scrolls. */
+.editor {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 12px 40px rgba(26, 29, 33, 0.18);
+}
+.editor[open] { display: flex; flex-direction: column; overflow: hidden; }
+.editor::backdrop { background: rgba(26, 29, 33, 0.4); }
+.editor form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.editor h2 { margin: 0; padding: 20px 20px 0; font: 700 18px/1.2 var(--font-display); letter-spacing: 0.04em; }
+.editor-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 14px 20px 0;
+  overflow-y: auto;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; font: 13px var(--font-ui); color: var(--ink-2); }
+.field input,
+.field textarea { font: inherit; color: var(--ink); }
+.field input {
+  height: 36px;
+  padding: 0 10px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.field textarea {
+  min-height: 220px;
+  padding: 10px 12px;
+  resize: vertical;
+  font: 13px/1.55 var(--font-mono);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.insert { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 12px var(--font-mono); color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 4px 9px;
+  font: 12px var(--font-mono);
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--ink-2); }
+.chip-if { border-style: dashed; border-radius: var(--radius); }
+
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 13px var(--font-ui);
+  color: var(--ink-2);
+}
+.preview-head label { display: flex; align-items: center; gap: 8px; }
+.preview-head input {
+  padding: 4px 6px;
+  font: 12px var(--font-mono);
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.editor-preview {
+  max-height: 200px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  font: 13px/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.error { margin: 0; font: 13px var(--font-ui); color: var(--danger); }
+.editor-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px 20px; }
+
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; }
+  .wordmark { order: 1; }
+  #mode-btn { order: 2; margin-left: auto; }
+  .search { order: 3; flex-basis: 100%; max-width: none; }
+  .search-kbd { display: none; }
+  .actions { order: 4; flex-basis: 100%; }
+  .actions .btn { flex: 1; padding: 0 8px; }
+  .board { grid-template-columns: 1fr; padding: 12px 12px 96px; }
+  .tray { width: calc(100vw - 24px); }
+}
