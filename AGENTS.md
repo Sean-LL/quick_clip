@@ -9,11 +9,12 @@ Snippet kinds the Readme calls for:
 - **Markdown templates** — e.g. the work-log template in `Readme.md`.
 
 ## Current state
-Vanilla HTML/CSS/JS with no dependencies and no build step. Open `index.html` directly, or serve the folder.
+Vanilla HTML/CSS/JS with no dependencies and no build step. Open `index.html` directly, or serve the folder. Also installable as a PWA (Chrome → install icon / 安装页面为应用) when served from `localhost` or HTTPS.
 
 Commands:
 - `node --test` — runs the template-resolution tests in `tests/`.
 - `python3 -m http.server 8000` — optional static server; then open http://localhost:8000.
+- `node tools/make-icons.js` — regenerates the PWA icons in `icons/` (pure-Node rasterizer + PNG encoder, zero dependencies).
 - There is no build, lint, or formatter.
 
 Layout:
@@ -21,7 +22,11 @@ Layout:
 - `styles.css` — all styling, as a single light theme. Design tokens are the CSS variables at the top; each block takes one of eight tones (`.snippet[data-tone]`) from its position in the list.
 - `src/placeholders.js` — resolves `{{token}}` values and `{{#if}}` blocks. Loads as a classic script (merges into `window.QuickClip`) and via `require()` in the tests.
 - `src/seed.js` — first-run snippets including the work-log template; same dual loader.
-- `src/app.js` — state, view/edit modes, localStorage (`quick-clip.snippets.v1`), rendering, clipboard, editor, JSON import/export.
+- `src/app.js` — state, view/edit modes, localStorage (`quick-clip.snippets.v1`), rendering, clipboard, editor, JSON import/export; registers `sw.js` when in a secure context.
+- `manifest.json` — PWA manifest: `start_url`/`scope`/`id` are all `"./"` so both a domain root and a GitHub Pages subpath work; white `theme_color`/`background_color` match `--paper`.
+- `sw.js` — service worker: precaches the asset list on install, serves cache-first with a background network refresh (stale-while-revalidate), `ignoreSearch` because Chrome launches installed apps with `?source=pwa`-style params.
+- `icons/` — `icon-192.png`, `icon-512.png`, `maskable-512.png` (full-bleed dark tile; Android masks the edges). Derived from the favicon design in `index.html` (dark `#1a1d21` rounded tile + `#ffe14d` bar).
+- `tools/make-icons.js` — icon generator; geometry constants mirror the favicon SVG.
 - `tests/placeholders.test.js` — `node --test` cases for the resolver and the seed template.
 
 Template syntax (implemented in `src/placeholders.js`):
@@ -38,5 +43,8 @@ Template syntax (implemented in `src/placeholders.js`):
 - **Bright, not dark.** White page with a different light tone per block, and no dark mode — the user rejected a dark palette. Keep tones light enough for dark text.
 - **Copy feedback is instant.** A click flips the block's hint to 已复制 before the async clipboard write settles; a failed write reverts it and shows a notice. Don't add slow animation to this step — the user rejected a one-second sweep as too slow.
 - **Classic scripts only.** Chrome blocks `<script type="module">` on `file://`, so `index.html` loads plain scripts in order and they attach to `window.QuickClip`. Keep `src/placeholders.js` and `src/seed.js` loadable in both the browser and Node so the tests can `require` them.
+- **PWA needs a served origin.** `file://` can't be installed (no service worker, not a secure context); `src/app.js` guards registration so double-click usage keeps working untouched. Installed app and the same-origin web page share localStorage; `file://` remains a separate store.
+- **Keep `sw.js`'s ASSETS list in sync.** Every new file the page loads (script, stylesheet, icon, manifest) must be added there or it won't be precached and offline installs will break for it. The fetch handler refreshes the cache in the background, so content updates reach installed apps on their next launch without manual version bumps — don't "fix" this by switching to cache-only.
+- **Icons are generated, not hand-drawn.** `icons/*.png` come from `node tools/make-icons.js`; if the favicon design in `index.html` changes, update the geometry constants in the generator too and re-run it.
 - **ISO week is hand-rolled** in `src/placeholders.js` because `Intl`'s `week` option has uneven browser support.
 - **Language.** Readme and template text are Simplified Chinese; keep docs and UI copy consistent unless told otherwise.

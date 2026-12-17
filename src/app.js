@@ -462,4 +462,10 @@
   setInterval(refreshPreviews, 15000);
 
   render();
+
+  // PWA: register the service worker so Chrome can install the page as an app.
+  // Skipped silently on file:// (no serviceWorker there, not a secure context).
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();

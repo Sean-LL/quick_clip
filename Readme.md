@@ -83,6 +83,22 @@ python3 -m http.server 8000
 # 打开 http://localhost:8000
 ```
 
+## 安装为应用（PWA）
+
+本页面满足 PWA 安装条件（`manifest.json` + Service Worker + 图标），可以从 Chrome 安装成独立应用：有自己的窗口和 Dock / 启动台图标，不显示浏览器地址栏，并且完全离线可用。
+
+前置条件：页面必须通过 `localhost` 或 HTTPS 访问（`file://` 直开无法安装）。安装步骤：
+
+1. 用 Chrome 打开 `http://localhost:8000`（本地）或部署后的 HTTPS 地址（见「部署」）
+2. 点击地址栏右侧的「安装」图标；或点菜单 ⋮ →「保存并分享」→「安装页面为应用」
+3. 确认后应用以独立窗口打开，之后可固定到 Dock
+
+说明：
+
+- 安装的应用和同一地址的网页版共享同一份 localStorage，数据互通；和 `file://` 直开的数据仍是分开的
+- 应用由 Service Worker 缓存，离线可正常打开；站点更新后，下次启动会自动拉取新版
+- 卸载：在 `chrome://apps` 或启动台里移除即可，不影响已保存的数据
+
 ## 数据与隐私
 
 - 片段保存在浏览器的 localStorage（键 `quick-clip.snippets.v1`），只存在本机
@@ -97,6 +113,9 @@ styles.css           样式（浅色主题，八种块颜色）
 src/app.js           状态、渲染、复制、编辑器、导入导出
 src/placeholders.js  模板解析（占位符 + 条件块）
 src/seed.js          首次打开时的内置片段
+manifest.json        PWA 应用清单（名称、图标、独立窗口）
+sw.js                Service Worker（预缓存 + 后台刷新）
+icons/               PWA 图标（由 tools/make-icons.js 生成）
 tests/               模板解析测试
 ```
 
