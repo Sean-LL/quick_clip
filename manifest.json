@@ -3,7 +3,7 @@
   "short_name": "Quick Clip",
   "description": "常用文本片段一处收纳，一键复制；支持日期时间占位符与模板。",
   "lang": "zh-CN",
-  "id": "./",
+  "id": "/quick_clip/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

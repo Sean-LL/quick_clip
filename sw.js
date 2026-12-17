@@ -7,7 +7,10 @@
    its click handler), which made the button dead inside installed apps — don't go back to
    relying on per-asset background refresh to roll out changes. */
 
-const CACHE = 'quick-clip-v5';
+// CACHE_PREFIX scopes cleanup to this app's caches: Cache Storage is per-origin, and other
+// apps on the same origin (e.g. /countdown-days/) keep their own prefixed caches.
+const CACHE_PREFIX = 'quick-clip-';
+const CACHE = CACHE_PREFIX + 'v6';
 
 const ASSETS = [
   './',
@@ -47,7 +50,11 @@ self.addEventListener('activate', (event) => {
       self.clients.claim(), // control already-open pages immediately
       caches
         .keys()
-        .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))),
+        .then((keys) =>
+          Promise.all(
+            keys.filter((key) => key !== CACHE && key.startsWith(CACHE_PREFIX)).map((key) => caches.delete(key)),
+          ),
+        ),
     ]),
   );
 });
